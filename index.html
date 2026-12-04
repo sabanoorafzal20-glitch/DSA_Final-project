@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSort - Intelligent Waste Management</title>
+<style>
+:root{--deep:#0b2b33;--deep2:#12414c;--teal:#0e7c86;--amber:#f5b335;--bg:#f2f5f6;--card:#fff;--ink:#14282d;--mute:#64797e;--line:#dde5e7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+.top{background:linear-gradient(120deg,var(--deep),var(--deep2));color:#fff;padding:18px 28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--amber);display:grid;place-items:center;font-size:24px}
+.brand h1{margin:0;font-size:22px;letter-spacing:-.3px}
+.brand p{margin:0;color:#a9c4ca;font-size:13px}
+.acts{display:flex;gap:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--teal);color:#fff;transition:transform .1s,filter .15s}
+button:hover{filter:brightness(1.1)}button:active{transform:scale(.97)}
+button.ghost{background:rgba(255,255,255,.12);color:#fff}
+button.line{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+button.amber{background:var(--amber);color:#2b1e00}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 28px 40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:28px;line-height:1.1;color:var(--teal)}
+.stat span{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0;font-size:17px}
+.ds{margin:0 0 12px;font-size:12.5px;color:var(--mute)}
+input,select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fafcfc;color:var(--ink);margin-bottom:10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.preview{border:1px dashed var(--line);border-radius:10px;padding:12px;min-height:84px;margin-bottom:12px;color:var(--mute)}
+.pill{display:inline-flex;gap:5px;align-items:center;padding:2px 10px;border-radius:99px;color:#fff;font-size:12.5px;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:9px;transition:width .3s}
+.list{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.list li{border-left:5px solid var(--c,#999);background:#f8fafb;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:14px}
+.list small{color:var(--mute)}
+.empty{color:var(--mute);font-style:italic;padding:10px 0}
+.top3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.truck{border:2px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;min-width:92px}
+.truck.next{border-color:var(--amber);background:#fff8e6}
+.truck b{display:block}
+.arrow{color:var(--mute);font-size:18px}
+.mapcard{background:var(--deep);color:#fff;border-radius:14px;padding:18px;margin-top:18px;display:grid;grid-template-columns:2fr 1fr;gap:18px}
+@media(max-width:860px){.mapcard{grid-template-columns:1fr}}
+.mapcard h2{margin:0 0 4px}
+.mapcard .ds{color:#9bb9bf}
+svg{width:100%;height:auto;background:#0f3640;border-radius:12px}
+.edge{stroke:rgba(255,255,255,.2);stroke-width:3}
+svg text{fill:#d9eaed;font-size:13px;text-anchor:middle}
+.w{fill:#8fb0b7!important;font-size:11px!important}
+pre{margin:0;white-space:pre-wrap;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#d9eaed;max-height:360px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{text-align:left;padding:6px 8px;border-top:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;border-top:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:var(--deep);color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><div class="logo">♻</div><div><h1>EcoSort</h1><p>AI-based intelligent waste management system</p></div></div>
+  <div class="acts"><button class="ghost" id="bDemo">Load demo data</button><button class="ghost" id="bReset">Reset</button></div>
+</div>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="s1">0</b><span>Requests created</span></div>
+    <div class="stat"><b id="s2">0</b><span>Waiting in queue</span></div>
+    <div class="stat"><b id="s3">0</b><span>In priority scheduler</span></div>
+    <div class="stat"><b id="s4">0</b><span>Trips dispatched</span></div>
+    <div class="stat"><b id="s5">0</b><span>Kilometres planned</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>New request</h2><p class="ds">Hash Table classifier + Queue</p>
+      <input id="item" placeholder="Describe the waste, e.g. old phone and battery" aria-label="Waste item" autocomplete="off">
+      <select id="loc" aria-label="Pickup location"></select>
+      <div class="preview" id="preview">Type an item to see its category live.</div>
+      <div class="row"><button class="line" id="bClass">Classify only</button><button id="bAdd">Add request</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Incoming queue</h2><p class="ds">Queue, first in first out</p>
+      <ul class="list" id="queueList"></ul>
+      <button id="bProc" style="margin-top:6px;width:100%">Move queue to priority scheduler</button>
+    </div>
+
+    <div class="card">
+      <h2>Priority scheduler</h2><p class="ds">Max Heap, most urgent on top</p>
+      <ul class="list" id="heapList"></ul>
+      <button class="amber" id="bDisp" style="margin-top:6px;width:100%">Dispatch truck (up to 4 requests)</button>
+    </div>
+
+    <div class="card">
+      <h2>Truck fleet</h2><p class="ds">Circular Linked List, round-robin assignment</p>
+      <div class="top3" id="ring"></div>
+      <p class="ds" style="margin:0">After the last truck the ring returns to the first one.</p>
+    </div>
+  </div>
+
+  <div class="mapcard">
+    <div>
+      <h2>City map and live route</h2><p class="ds">Graph + Dijkstra. Colored dots are pending pickups.</p>
+      <svg id="map" viewBox="0 0 600 340" role="img" aria-label="City map"></svg>
+    </div>
+    <div>
+      <h2>Dispatch log</h2><p class="ds">Latest truck plan</p>
+      <pre id="log">No truck dispatched yet.</pre>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>Shortest distances from the depot</h2><p class="ds">Dijkstra result for every location</p>
+    <table id="dtable"></table>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== 1. HASH TABLE (separate chaining): keyword -> category ===== */
+class HashTable {
+  constructor() { this.SIZE = 53; this.table = []; for (let i = 0; i < this.SIZE; i++) this.table.push([]); }
+  hash(k) { let h = 5381; for (const ch of k) h = (h * 33 + ch.charCodeAt(0)) % 1000000007; return h % this.SIZE; }
+  insert(key, val) { this.table[this.hash(key)].push({ key, val }); }
+  search(key) { for (const n of this.table[this.hash(key)]) if (n.key === key) return n.val; return null; }
+}
+/* ===== 2. QUEUE (linked list): FIFO ===== */
+class Queue {
+  constructor() { this.front = null; this.rear = null; this.count = 0; }
+  enqueue(data) { const n = { data, next: null }; if (!this.rear) this.front = this.rear = n; else { this.rear.next = n; this.rear = n; } this.count++; }
+  dequeue() { if (!this.front) return null; const d = this.front.data; this.front = this.front.next; if (!this.front) this.rear = null; this.count--; return d; }
+  toArray() { const a = []; for (let c = this.front; c; c = c.next) a.push(c.data); return a; }
+}
+/* ===== 3. MAX HEAP: higher priority first, ties -> smaller id ===== */
+class MaxHeap {
+  constructor() { this.a = []; }
+  better(x, y) { return x.priority !== y.priority ? x.priority > y.priority : x.id < y.id; }
+  push(r) {
+    if (this.a.length >= 100) return false;
+    this.a.push(r); let i = this.a.length - 1;
+    while (i > 0) { const p = Math.floor((i - 1) / 2); if (!this.better(this.a[i], this.a[p])) break; [this.a[i], this.a[p]] = [this.a[p], this.a[i]]; i = p; }
+    return true;
+  }
+  pop() {
+    if (!this.a.length) return null;
+    const top = this.a[0], last = this.a.pop();
+    if (this.a.length) {
+      this.a[0] = last; let i = 0;
+      while (true) {
+        const l = 2 * i + 1, r = 2 * i + 2; let b = i;
+        if (l < this.a.length && this.better(this.a[l], this.a[b])) b = l;
+        if (r < this.a.length && this.better(this.a[r], this.a[b])) b = r;
+        if (b === i) break;
+        [this.a[i], this.a[b]] = [this.a[b], this.a[i]]; i = b;
+      }
+    }
+    return top;
+  }
+  sorted() { return this.a.slice().sort((x, y) => this.better(x, y) ? -1 : 1); }
+}
+/* ===== 4. CIRCULAR LINKED LIST: trucks, round-robin ===== */
+class TruckRing {
+  constructor() { this.tail = null; this.cur = null; }
+  addTruck(id, name) { const n = { id, name, trips: 0, next: null }; if (!this.tail) { this.tail = n; n.next = n; this.cur = n; } else { n.next = this.tail.next; this.tail.next = n; this.tail = n; } }
+  nextTruck() { const t = this.cur; t.trips++; this.cur = this.cur.next; return t; }
+  toArray() { const a = []; if (!this.tail) return a; let c = this.tail.next; do { a.push(c); c = c.next; } while (c !== this.tail.next); return a; }
+}
+/* ===== 5. GRAPH (adjacency list) + Dijkstra ===== */
+class CityGraph {
+  constructor() { this.names = []; this.adj = []; }
+  addLocation(name) { this.names.push(name); this.adj.push([]); return this.names.length - 1; }
+  addRoad(u, v, w) { this.adj[u].push({ to: v, w }); this.adj[v].push({ to: u, w }); }
+  dijkstra(src) {
+    const V = this.names.length, dist = Array(V).fill(Infinity), prev = Array(V).fill(-1), done = Array(V).fill(false);
+    dist[src] = 0;
+    for (let k = 0; k < V; k++) {
+      let u = -1;
+      for (let i = 0; i < V; i++) if (!done[i] && (u === -1 || dist[i] < dist[u])) u = i;
+      if (u === -1 || dist[u] === Infinity) break;
+      done[u] = true;
+      for (const e of this.adj[u]) if (dist[u] + e.w < dist[e.to]) { dist[e.to] = dist[u] + e.w; prev[e.to] = u; }
+    }
+    return { dist, prev };
+  }
+  path(src, dst) { const { dist, prev } = this.dijkstra(src), p = []; for (let v = dst; v !== -1; v = prev[v]) p.unshift(v); return { nodes: p, km: dist[dst] }; }
+}
+
+/* ===== Classifier: rule-based scoring on the hash table ===== */
+const CATS = {
+  Hazardous:  { priority: 5, color: "#c0392b", icon: "☣", words: "battery paint chemical pesticide acid bulb thinner" },
+  Medical:    { priority: 4, color: "#8e44ad", icon: "✚", words: "syringe mask bandage medicine gloves needle" },
+  Organic:    { priority: 3, color: "#5f8a1f", icon: "🍃", words: "banana apple peel food vegetable leaves bread rice meat" },
+  "E-Waste":  { priority: 2, color: "#2c6fbb", icon: "⚡", words: "phone charger laptop cable keyboard mouse circuit tv" },
+  Recyclable: { priority: 1, color: "#0e8a6b", icon: "♻", words: "bottle plastic paper glass can cardboard newspaper tin carton" },
+  General:    { priority: 1, color: "#7f8c8d", icon: "🗑", words: "" }
+};
+const kb = new HashTable();
+for (const n in CATS) for (const w of CATS[n].words.split(" ")) if (w) kb.insert(w, n);
+function classify(desc) {
+  const words = desc.toLowerCase().match(/[a-z]+/g) || [], scores = {}; let total = 0;
+  for (const w of words) {
+    let c = kb.search(w);
+    if (!c && w.length > 1 && w.endsWith("s")) c = kb.search(w.slice(0, -1));
+    if (c) { scores[c] = (scores[c] || 0) + 1; total++; }
+  }
+  if (!total) return { name: "General", priority: 1, confidence: 40 };
+  let best = null;
+  for (const c in scores) if (!best || scores[c] > scores[best] || (scores[c] === scores[best] && CATS[c].priority > CATS[best].priority)) best = c;
+  return { name: best, priority: CATS[best].priority, confidence: 60 + Math.floor(40 * scores[best] / total) };
+}
+
+/* ===== City, trucks, state ===== */
+const city = new CityGraph();
+["Depot", "Gulberg", "Model Town", "Satyana Road", "Jinnah Colony", "D Ground", "Samanabad"].forEach(n => city.addLocation(n));
+const roads = [[0,1,4],[0,2,7],[1,2,3],[1,3,6],[2,4,5],[3,5,4],[4,5,2],[4,6,6],[5,6,3],[3,6,9]];
+roads.forEach(r => city.addRoad(...r));
+const pos = [[60,170],[170,65],[170,275],[340,50],[340,285],[470,150],[540,265]];
+let incoming, scheduler, trucks, nextId, lastRoute, trips, kmTotal, raf;
+
+function init() {
+  incoming = new Queue(); scheduler = new MaxHeap(); trucks = new TruckRing();
+  ["Green-1", "Green-2", "Green-3"].forEach((n, i) => trucks.addTruck(i + 1, n));
+  nextId = 1; lastRoute = []; trips = 0; kmTotal = 0; cancelAnimationFrame(raf);
+  $("log").textContent = "No truck dispatched yet.";
+}
+
+/* ===== UI ===== */
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pill = c => `<span class="pill" style="background:${CATS[c].color}">${CATS[c].icon} ${c}</span>`;
+function toast(t) { const e = $("toast"); e.textContent = t; e.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => e.className = "", 2600); }
+for (let i = 1; i < city.names.length; i++) $("loc").insertAdjacentHTML("beforeend", `<option value="${i}">${city.names[i]}</option>`);
+
+function item(r, sub) { return `<li style="--c:${CATS[r.category].color}"><b>#${r.id}</b> ${esc(r.item)} ${pill(r.category)}<br><small>${sub}${city.names[r.location]}</small></li>`; }
+
+function render(animate) {
+  const q = incoming.toArray(), h = scheduler.sorted();
+  $("queueList").innerHTML = q.length ? q.map(r => item(r, "")).join("") : `<li class="empty" style="border:0">Queue is empty. Add a request.</li>`;
+  $("heapList").innerHTML = h.length ? h.map(r => item(r, `priority ${r.priority} · `)).join("") : `<li class="empty" style="border:0">Nothing scheduled yet.</li>`;
+  const ts = trucks.toArray();
+  $("ring").innerHTML = ts.map((t, i) => `<div class="truck${t === trucks.cur ? " next" : ""}">🚛 <b>${t.name}</b><small>${t.trips} trips${t === trucks.cur ? " · next" : ""}</small></div><span class="arrow">${i < ts.length - 1 ? "→" : "↻"}</span>`).join("");
+  $("s1").textContent = nextId - 1; $("s2").textContent = q.length; $("s3").textContent = h.length; $("s4").textContent = trips; $("s5").textContent = kmTotal;
+  $("dtable").innerHTML = "<tr><th>Location</th><th>Distance</th><th>Shortest path</th></tr>" + city.names.slice(1).map((n, i) => { const p = city.path(0, i + 1); return `<tr><td>${n}</td><td>${p.km} km</td><td>${p.nodes.map(x => city.names[x]).join(" → ")}</td></tr>`; }).join("");
+  drawMap(animate, q.concat(h));
+}
+
+function drawMap(animate, pending) {
+  let s = "";
+  roads.forEach(([u, v, w]) => {
+    s += `<line class="edge" x1="${pos[u][0]}" y1="${pos[u][1]}" x2="${pos[v][0]}" y2="${pos[v][1]}"/>`;
+    s += `<text class="w" x="${(pos[u][0] + pos[v][0]) / 2}" y="${(pos[u][1] + pos[v][1]) / 2 - 5}">${w} km</text>`;
+  });
+  if (lastRoute.length > 1) s += `<path id="route" d="M${lastRoute.map(n => pos[n].join(" ")).join(" L")}" fill="none" stroke="#f5b335" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+  city.names.forEach((n, i) => {
+    s += `<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${i ? 10 : 15}" fill="${i ? "#0f3640" : "#f5b335"}" stroke="${i ? "#4fd1c5" : "#fff"}" stroke-width="3"/>`;
+    s += `<text x="${pos[i][0]}" y="${pos[i][1] + 32}">${n}</text>`;
+  });
+  const per = {};
+  pending.forEach(r => { (per[r.location] = per[r.location] || []).push(r); });
+  for (const loc in per) per[loc].forEach((r, k) => s += `<circle cx="${pos[loc][0] - 14 + k * 12}" cy="${pos[loc][1] - 22}" r="5" fill="${CATS[r.category].color}" stroke="#fff" stroke-width="1.5"/>`);
+  s += `<text id="tr" x="${pos[0][0]}" y="${pos[0][1] - 20}" style="font-size:22px">🚛</text>`;
+  $("map").innerHTML = s;
+  const p = $("route"), t = $("tr");
+  if (p && t) {
+    const len = p.getTotalLength();
+    const place = d => { const pt = p.getPointAtLength(d); t.setAttribute("x", pt.x); t.setAttribute("y", pt.y - 14); };
+    cancelAnimationFrame(raf);
+    if (!animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return place(len);
+    const t0 = performance.now(), dur = 600 + len * 9;
+    const step = now => { const f = Math.min(1, (now - t0) / dur); place(len * f); if (f < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  }
+}
+
+function addReq(text, loc) {
+  const c = classify(text);
+  const r = { id: nextId++, item: text, category: c.name, priority: c.priority, location: loc };
+  incoming.enqueue(r); return c;
+}
+$("item").oninput = () => {
+  const t = $("item").value.trim();
+  if (!t) { $("preview").innerHTML = "Type an item to see its category live."; return; }
+  const c = classify(t);
+  $("preview").innerHTML = `${pill(c.name)} <small>priority ${c.priority}</small><div class="bar"><i style="width:${c.confidence}%"></i></div><small>Confidence ${c.confidence}%</small>`;
+};
+$("item").onkeydown = e => { if (e.key === "Enter") $("bAdd").click(); };
+$("bClass").onclick = () => { const t = $("item").value.trim(); if (!t) return toast("Type a waste item first."); const c = classify(t); toast(`${c.name} · confidence ${c.confidence}% · priority ${c.priority}`); };
+$("bAdd").onclick = () => {
+  const t = $("item").value.trim(); if (!t) return toast("Type a waste item first.");
+  const c = addReq(t, +$("loc").value);
+  toast(`Request #${nextId - 1} classified as ${c.name} and queued.`);
+  $("item").value = ""; $("item").oninput(); render();
+};
+$("bProc").onclick = () => {
+  let moved = 0, r;
+  while ((r = incoming.dequeue())) { if (scheduler.push(r)) moved++; else toast(`Scheduler full. Request #${r.id} dropped.`); }
+  toast(`${moved} request(s) moved to the priority scheduler.`); render();
+};
+$("bDisp").onclick = () => {
+  const batch = []; let r;
+  while (batch.length < 4 && (r = scheduler.pop())) batch.push(r);
+  if (!batch.length) return toast("Nothing scheduled. Move the queue first.");
+  const t = trucks.nextTruck(); trips++;
+  let out = `Truck ${t.id} (${t.name}) assigned ${batch.length} request(s):\n`;
+  batch.forEach(b => out += `  #${b.id} ${b.item} [${b.category}] @ ${city.names[b.location]}\n`);
+  out += `\nPlanned route:\n`;
+  const left = batch.slice(); let at = 0, total = 0; lastRoute = [0];
+  while (left.length) {
+    let bi = 0, bd = Infinity;
+    left.forEach((b, i) => { const d = city.path(at, b.location).km; if (d < bd) { bd = d; bi = i; } });
+    const b = left.splice(bi, 1)[0], p = city.path(at, b.location);
+    out += `  ${p.nodes.map(n => city.names[n]).join(" -> ")} (${p.km} km) -> collect #${b.id}\n`;
+    lastRoute.push(...p.nodes.slice(1)); total += p.km; at = b.location;
+  }
+  const back = city.path(at, 0);
+  out += `  ${back.nodes.map(n => city.names[n]).join(" -> ")} (${back.km} km) -> return\n`;
+  lastRoute.push(...back.nodes.slice(1)); total += back.km; kmTotal += total;
+  out += `\nTotal distance: ${total} km`;
+  $("log").textContent = out; toast(`${t.name} dispatched: ${total} km.`); render(true);
+};
+$("bDemo").onclick = () => {
+  [["syringe and gloves", 3], ["banana peel", 5], ["plastic bottle", 2], ["paint thinner", 4], ["old phone charger", 6], ["newspaper and cardboard", 1]].forEach(d => addReq(d[0], d[1]));
+  toast("6 demo requests added to the queue."); render();
+};
+$("bReset").onclick = () => { init(); render(); toast("System reset."); };
+init(); render();
+</script>
+</body>
+</html>
